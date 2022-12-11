@@ -1,11 +1,23 @@
-Set up partitions and mounts
+Set up partitions and mounts (assumes user being set up is mjl)
 - /
 - /var
 - /data
 - /userdata
-- /home/[user]/Projects
+- /home/mjl/Projects
 
 ```sh
+cd ~
+mkdir tmp
+sudo chown mjl:mjl Projects
+cd Projects
+mkdir personal public riff
+cd public
+git clone git://git.kernel.org/pub/scm/git/git.git
+git checkout -b installed v2.38.2
+grep make INSTALL
+make prefix=/usr/local all doc info
+sudo make prefix=/usr/local install install-doc install-html install-info
+make clean
 cd /userdata
 sudo mkdir mjl
 sudo chown mjl:mjl mjl
@@ -28,5 +40,13 @@ sudo snap remove --purge bare
 ansible-playbook mjl-user.yml --ask-become-pass --check
 # should get partway through before failing because it isn't actually installing anything
 ansible-playbook mjl-user.yml --ask-become-pass
+../bin/hookup_userdata_links.sh 2>&1 | tee ~/tmp/hookup_userdata_links.log
+deactivate
+cd /userdata/mjl
+mkdir .aws .dia .docker .gnupg .gramps .minecraft .mozilla .purple .ssh .wine
+mkdir bin Documents Downloads Music Pictures Videos
+ssh-keygen -t ed25519 -C 'mjl@daisy (riffanalytics.ai)'
+
+
 
 ```
