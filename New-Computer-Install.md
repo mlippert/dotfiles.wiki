@@ -64,7 +64,7 @@ sudo mkhomedir_helper helen
 
 ## Notes
 #### Mouse wheel scroll amount
-Found this which suggested adding the `WheelScrollLines` to the `[KDE]` section of `~/.config/kdeglobals`.
+Found [this](https://www.reddit.com/r/kde/comments/id6nzg/any_way_to_increase_mouse_scroll_speed/) which suggested adding the `WheelScrollLines` to the `[KDE]` section of `~/.config/kdeglobals`.
 I think the default value is 3, which is a little too much and 1 is too slow, I found 2 to work well for me.
 Also note you can add the same section to `~/.config/dolphinrc` if you want it to scroll differently in Dolphin.
 
