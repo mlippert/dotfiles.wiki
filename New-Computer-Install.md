@@ -50,3 +50,14 @@ ssh-keygen -t ed25519 -C 'mjl@daisy (riffanalytics.ai)'
 
 
 ```
+
+For another user:
+```sh
+# Add the user and group e.g. john
+sudo vim /etc/passwd /etc/group
+# set the user's initial password
+sudo passwd john
+# create the home directory for the user
+sudo mkhomedir_helper john
+
+```
