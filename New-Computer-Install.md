@@ -22,7 +22,9 @@ cd /userdata
 sudo mkdir mjl
 sudo chown mjl:mjl mjl
 cd mjl
-git clone https://github/mlippert/dotfile.git
+git clone https://github/mlippert/dotfiles.git --recurse-submodules
+# if you didn't recurse-submodules when cloning:
+# git submodule update --init --recursive
 # read README.md (ocular is a good choice)
 okular ansible/README.md &
 sudo add-apt-repository ppa:deadsnakes/ppa
