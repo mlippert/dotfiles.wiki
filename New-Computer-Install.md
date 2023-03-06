@@ -12,6 +12,8 @@ sudo chown mjl:mjl Projects
 cd Projects
 mkdir personal public riff
 cd public
+# install packages needed to build git
+sudo apt install make dh-autoreconf libcurl4-gnutls-dev libexpat1-dev gettext zlib1g-dev libssl-dev asciidoc xmlto docbook2x
 git clone git://git.kernel.org/pub/scm/git/git.git
 git checkout -b installed v2.38.2
 grep make INSTALL
