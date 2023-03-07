@@ -16,6 +16,7 @@ cd public
 sudo apt install make dh-autoreconf libcurl4-gnutls-dev libexpat1-dev gettext zlib1g-dev libssl-dev asciidoc xmlto docbook2x
 git clone git://git.kernel.org/pub/scm/git/git.git
 git checkout -b installed v2.38.2
+# see the make commands from the INSTALL instructions, not 100% needed since they are right here
 grep make INSTALL
 make prefix=/usr/local all doc info
 sudo make prefix=/usr/local install install-doc install-html install-info
