@@ -15,7 +15,8 @@ cd public
 # install packages needed to build git
 sudo apt install make dh-autoreconf libcurl4-gnutls-dev libexpat1-dev gettext zlib1g-dev libssl-dev asciidoc xmlto docbook2x
 git clone git://git.kernel.org/pub/scm/git/git.git
-git checkout -b installed v2.38.2
+cd git
+git checkout -b installed v2.39.2
 # see the make commands from the INSTALL instructions, not 100% needed since they are right here
 grep make INSTALL
 make prefix=/usr/local all doc info
