@@ -102,15 +102,31 @@ sudo gpg --no-default-keyring --keyring=./jonathonf-vim-ppa.gpg --keyserver=hkps
 
 Then edit /etc/apt/sources.list.d/ppa_jonathonf_vim_jammy.list and add the `[signed-by=...]` section shown here
 ```
-deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu focal main
-# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu focal main
+deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu jammy main
+# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu jammy main
 ```
 
 additionally if the PPA is using `http` and `launchpad.net` it would be worthwhile changing it to use `https` and
 `launchpadcontent.net`
 ```
-deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
-# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
+deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu jammy main
+# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu jammy main
 ```
 
 Note that in order to run gpg w/ sudo, I had to create a `.gnupg` directory in /root and set its permissions to `u=rwx,g=,o=`
+
+#### New DEB822 format for apt sources
+
+see https://discourse.ubuntu.com/t/spec-apt-deb822-sources-by-default/29333
+
+so we could convert the vim PPA `sources.list.d/ppa_jonathonf_vim_jammy.list` file above to
+`sources.list.d/ppa_jonathonf_vim_jammy.source`:
+```
+Types: deb
+URIs: https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu
+Suites: jammy
+Components: main
+Signed-By: /etc/apt/keyrings/jonathonf-vim-ppa.gpg
+```
+
+
