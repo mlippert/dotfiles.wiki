@@ -112,3 +112,5 @@ additionally if the PPA is using `http` and `launchpad.net` it would be worthwhi
 deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
 # deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
 ```
+
+Note that in order to run gpg w/ sudo, I had to create a `.gnupg` directory in /root and set its permissions to `u=rwx,g=,o=`
