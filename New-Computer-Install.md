@@ -78,3 +78,37 @@ Also note you can add the same section to `~/.config/dolphinrc` if you want it t
 [KDE]
 WheelScrollLines=2
 ```
+
+#### Adding PPA repositories
+The existing tools to add Ubuntu PPA repositories, `add-apt-repository` and `apt-key` are now deprecated.
+But I have not found any good instructions on what to do instead of using those tools.
+
+The basic issue is that the repository signing key should be applied ONLY for the repository it
+is meant for, and the tools add it to the apt trusted keyring which would let it be used for ANY
+repository.
+
+My 1st pass at fixing this is to extract each key into an individual keyring file stored in `/etc/apt/keyrings/`.
+This approach still uses `add-apt-repository` to do the initial setup, creating a apt source list file in
+`/etc/apt/sources.list.d/` and usually adding the key to the `/etc/apt/trusted.gpg` keyring.
+
+My 2nd attempt is to use `gpg` directly to download the key into `/etc/apt/keyrings/`. To do this I
+got the key fingerprint from the PPA page on launchpad.net, e.g. `https://launchpad.net/~jonathonf/+archive/ubuntu/vim`.
+Under _Technical details about this PPA_ it lists the signing key fingerprint `4AB0F789CBA31744CC7DA76A8CF63AD3F06FC659`
+for the example.
+```
+cd /etc/apt/keyrings
+sudo gpg --no-default-keyring --keyring=./jonathonf-vim-ppa.gpg --keyserver=hkps://keyserver.ubuntu.com --recv-keys 4AB0F789CBA31744CC7DA76A8CF63AD3F06FC659
+```
+
+Then edit /etc/apt/sources.list.d/ppa_jonathonf_vim_jammy.list and add the `[signed-by=...]` section shown here
+```
+deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu focal main
+# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] http://ppa.launchpad.net/jonathonf/vim/ubuntu focal main
+```
+
+additionally if the PPA is using `http` and `launchpad.net` it would be worthwhile changing it to use `https` and
+`launchpadcontent.net`
+```
+deb [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
+# deb-src [signed-by=/etc/apt/keyrings/jonathonf-vim-ppa.gpg] https://ppa.launchpadcontent.net/jonathonf/vim/ubuntu focal main
+```
