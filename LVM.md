@@ -15,6 +15,16 @@ sudo lvreduce -L 50G /dev/vgkubuntu/root
 sudo lvs
 ```
 
+## Grow an LV
+
+```
+sudo umount /dev/mapper/vgkubuntu-projects
+sudo e2fsck -fy /dev/mapper/vgkubuntu-projects
+sudo lvextend -L +10G
+sudo resize2fs /dev/mapper/vgkubuntu-projects
+```
+
+
 ## Create and format an LV
 The `mkfs.ext4` `-L` option specifies the label for the partition
 ```
