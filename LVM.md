@@ -17,6 +17,9 @@ sudo lvs
 
 ## Grow an LV
 
+Using a `+` prefix on the `-L` option size value to the `lvextend` command is the amount to grow
+instead of a new absolute size.
+
 ```
 sudo umount /dev/mapper/vgkubuntu-projects
 sudo e2fsck -fy /dev/mapper/vgkubuntu-projects
