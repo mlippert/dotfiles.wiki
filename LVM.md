@@ -7,11 +7,16 @@ volume `root` when use guided LVM is chosen. Those names are used in the example
 
 May be helpful to run `sudo lvs` before and after to see the change. This example assumes that
 the root LV is larger than 50G to start and that you are shrinking it down to 50G.
+
+I changed the resize2fs command to create the minimum fs size initially, shrink the partition and
+then resize the fs to the new partition size, instead of trying to resize to the size we plan to
+shrink the partition to.
 ```
 sudo lvs
 sudo e2fsck -fy /dev/vgkubuntu/root
-sudo resize2fs /dev/vgkubuntu/root 50G
+sudo resize2fs -M /dev/vgkubuntu/root
 sudo lvreduce -L 50G /dev/vgkubuntu/root
+sudo resize2fs /dev/vgkubuntu/root
 sudo lvs
 ```
 
