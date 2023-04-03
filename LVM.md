@@ -28,7 +28,7 @@ instead of a new absolute size.
 ```
 sudo umount /dev/mapper/vgkubuntu-projects
 sudo e2fsck -fy /dev/mapper/vgkubuntu-projects
-sudo lvextend -L +10G
+sudo lvextend -L +10G /dev/mapper/vgkubuntu-projects
 sudo resize2fs /dev/mapper/vgkubuntu-projects
 ```
 
