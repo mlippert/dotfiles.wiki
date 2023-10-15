@@ -40,6 +40,17 @@ sudo lvcreate -L 20G -n userdata vgkubuntu
 sudo mkfs.ext4 -L userdata /dev/mapper/vgkubuntu-userdata
 ```
 
+## Rename an LV
+There are a couple of different ways, the example shows using arguments of `vg-name old-lv-name new-lv-name`.
+Remember if you are renaming the root lv to also update the `/etc/fstab` AND the `/boot/grub/grub.cfg`.
+
+The example also includes setting the ext4 filesystem label, assuming the lv is formatted as ext4.
+```
+sudo lvrename vgkubuntu root ku2204_root
+sudo e2label /dev/mapper/vgkubuntu-ku2204_root "ku2204-root"
+```
+
+
 ## fstab mounting logical volumes
 
 Here's an example `/etc/fstab` mounting LVs in the `vgkubuntu` volumegroup
