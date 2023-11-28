@@ -14,8 +14,8 @@ sudo apt install wireguard wireguard-tools
 
 ## resolvconf
 
-wireguard (or [wg-quick][]) needs resolvconf. On a systemd system, the functionality is there, and just needs
-a symbolic link for it to work.
+wireguard (or [wg-quick][]) needs resolvconf. On a systemd system, the functionality is there, no
+need to install a resolvconf package, it just needs a symbolic link for the resolvconf command to work.
 
 ```
 sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
