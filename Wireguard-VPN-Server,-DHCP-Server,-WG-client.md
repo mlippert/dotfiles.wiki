@@ -4,7 +4,7 @@ Setting up Wireguard Server
 Details to follow.
 
 This is for running a Wireguard server in your home LAN, with port forwarding set from your router
-and a few predefined peers that will connect
+and a few predefined peers that will connect from the internet.
 
 ## Packages to install
 
