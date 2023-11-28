@@ -36,3 +36,7 @@ to the wifi NIC.
 ```sh
 sudo apt install dnsmasq
 ```
+
+## References
+- https://www.howtogeek.com/devops/how-to-run-a-local-network-dhcp-server-with-dnsmasq/
+
