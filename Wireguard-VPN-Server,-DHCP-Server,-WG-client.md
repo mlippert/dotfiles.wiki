@@ -12,6 +12,17 @@ and a few predefined peers that will connect
 sudo apt install wireguard wireguard-tools
 ```
 
+## resolvconf
+
+wireguard (or [wg-quick][]) needs resolvconf. On a systemd system, the functionality is there, and just needs
+a symbolic link for it to work.
+
+```
+sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
+```
+
+[wg-quick]: <https://manpages.ubuntu.com/manpages/jammy/man8/wg-quick.8.html> "wg-quick man page (Ubuntu)"
+
 Setting up DHCP Server
 ======================
 
