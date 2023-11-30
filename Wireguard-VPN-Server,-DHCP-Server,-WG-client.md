@@ -23,8 +23,8 @@ sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
 
 [wg-quick]: <https://manpages.ubuntu.com/manpages/jammy/man8/wg-quick.8.html> "wg-quick man page (Ubuntu)"
 
-Setting up DHCP Server
-======================
+Setting up DNSMASQ
+==================
 
 This is for a lightweight device (say a Raspberry Pi) that is connected to another device (such
 as a Roku) which you can't install a VPN on, such that you can use an ethernet cable to connect
@@ -35,6 +35,47 @@ to the wifi NIC.
 
 ```sh
 sudo apt install dnsmasq
+```
+
+## Configuration in `/etc/dnsmasq.conf`
+
+**_Only service the wired interface_**  
+Find the name of the wired interface (you can list the interfaces with `ip link`) and
+then set the interface in the config
+
+```
+# Only operate on eth0
+interface=eth0
+```
+
+**_DNS Server_**  
+We don't want to run a DNS server, so disable it by setting the port to 0 in `/etc/dnsmasq.conf`
+
+```
+port=0
+```
+
+**_DHCP Server for connections on wired interface_**  
+Set the IP range in the subnet to lease. We'll choose `10.1.10.0/28` as our private
+subnet
+
+```
+dhcp-range=10.1.10.3,10.1.10.14,255.255.255.240,6h
+```
+
+We want this DHCP Server to be the default gateway. If we didn't we'd need to set
+some the `dhcp-option`.
+
+## Assign the wired interface a static IP address
+
+Give the wired interface an IP address in the same subnet the leases are in, but
+not an address in the lease range.
+
+Create file `/etc/network/interfaces.d/eth0`  
+```
+auto eth0
+iface eth0 inet static
+    address 10.1.10.1/28
 ```
 
 ## References
