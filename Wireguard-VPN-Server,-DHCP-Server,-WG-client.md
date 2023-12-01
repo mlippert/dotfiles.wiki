@@ -32,6 +32,8 @@ Add the following line to the bottom of `/etc/sysctl.conf` (or find and uncommen
 net.ipv4.ip_forward = 1
 ```
 
+You can run `sudo sysctl -p` to reload and have the ip forwarding take effect right away.
+
 [ip-fwding] <https://linuxconfig.org/how-to-turn-on-off-ip-forwarding-in-linux> "IP forwarding in linux"
 [wg-quick]: <https://manpages.ubuntu.com/manpages/jammy/man8/wg-quick.8.html> "wg-quick man page (Ubuntu)"
 
