@@ -45,10 +45,12 @@ as a Roku) which you can't install a VPN on, such that you can use an ethernet c
 the 2, and then the Pi will assign an IP address and forward traffic to a Wireguard VPN connected
 to the wifi NIC.
 
+Note: `iptables` is not installed by default on raspberrypi bullseye, and is helpful, so I've added it here.
+
 ## Packages to install
 
 ```sh
-sudo apt install dnsmasq
+sudo apt install dnsmasq iptables
 ```
 
 ## Configuration in `/etc/dnsmasq.conf`
