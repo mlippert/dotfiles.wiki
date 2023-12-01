@@ -26,7 +26,7 @@ sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
 We want to route traffic coming from a VPN connection on, either to a local LAN address or to the
 LAN router to the internet. To do this, we need to enable [IP forwarding][ip-fwding].
 
-Add (or uncomment) the following line to the bottom of `/etc/sysctl.conf`
+Add the following line to the bottom of `/etc/sysctl.conf` (or find and uncomment it):
 
 ```
 net.ipv4.ip_forward = 1
