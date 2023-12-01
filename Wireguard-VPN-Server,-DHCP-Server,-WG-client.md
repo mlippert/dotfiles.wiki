@@ -21,6 +21,18 @@ need to install a resolvconf package, it just needs a symbolic link for the reso
 sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
 ```
 
+## IP Forwarding
+
+We want to route traffic coming from a VPN connection on, either to a local LAN address or to the
+LAN router to the internet. To do this, we need to enable [IP forwarding][ip-fwding].
+
+Add (or uncomment) the following line to the bottom of `/etc/sysctl.conf`
+
+```
+net.ipv4.ip_forward = 1
+```
+
+[ip-fwding] <https://linuxconfig.org/how-to-turn-on-off-ip-forwarding-in-linux> "IP forwarding in linux"
 [wg-quick]: <https://manpages.ubuntu.com/manpages/jammy/man8/wg-quick.8.html> "wg-quick man page (Ubuntu)"
 
 Setting up DNSMASQ
