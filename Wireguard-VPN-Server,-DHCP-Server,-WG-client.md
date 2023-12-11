@@ -94,6 +94,16 @@ iface eth0 inet static
     address 10.1.10.1/28
 ```
 
+## Routing
+We want to route packets from the wired interface (`eth0` to the wireless interface `wlan0`).
+In addition we need to NAT those routed packets because the DHCP subnet uses private IP addresses
+not known to the outside world.
+
+```
+sudo iptables -A FORWARD -j ACCEPT
+sudo iptables -t nat -A POSTROUTING -s 10.1.10.1/28 -o wlan0 -j MASQUERADE
+```
+
 ## References
 - https://www.howtogeek.com/devops/how-to-run-a-local-network-dhcp-server-with-dnsmasq/
-
+- https://www.linode.com/docs/guides/linux-router-and-ip-forwarding/
