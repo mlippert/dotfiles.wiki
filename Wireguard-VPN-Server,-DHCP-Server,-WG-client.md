@@ -104,6 +104,17 @@ sudo iptables -A FORWARD -j ACCEPT
 sudo iptables -t nat -A POSTROUTING -s 10.1.10.1/28 -o wlan0 -j MASQUERADE
 ```
 
+See this excellent page on [how to make your iptables rules persistent][iptables-persistent] across reboots.
+TL;DR: Write a systemd service to use iptables-restore, or use the `iptables-persistent` apt package.
+
+example save and restore (to location used by `iptables-persistent`)
+```
+sudo iptables-save | sudo tee /etc/iptables/rules.v4
+sudo iptables-restore < /etc/iptables/rules.v4
+```
+
 ## References
 - https://www.howtogeek.com/devops/how-to-run-a-local-network-dhcp-server-with-dnsmasq/
 - https://www.linode.com/docs/guides/linux-router-and-ip-forwarding/
+
+[iptables-persistent]: <https://dev.to/oryaacov/3-ways-to-make-iptables-persistent-4pp> "How to make your iptables rules persistent"
