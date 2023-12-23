@@ -18,7 +18,7 @@ wireguard (or [wg-quick][]) needs resolvconf. On a systemd system, the functiona
 need to install a resolvconf package, it just needs a symbolic link for the resolvconf command to work.
 
 ```
-sudo ln -s /usr/local/bin/resolvconf /usr/bin/resolvectl
+sudo ln -s /usr/bin/resolvectl /usr/local/bin/resolvconf
 ```
 
 ## IP Forwarding
