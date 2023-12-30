@@ -73,14 +73,26 @@ port=0
 
 **_DHCP Server for connections on wired interface_**  
 Set the IP range in the subnet to lease. We'll choose `10.1.10.0/28` as our private
-subnet
+subnet(ie 10.1.10.[0..15]) reserve .0 & .15 (In general, the first and last addresses
+in a subnet are used as the network identifier and broadcast address, respectively.) and
+reserve .1 for our interface (and .2 just in case)
 
 ```
 dhcp-range=10.1.10.3,10.1.10.14,255.255.255.240,6h
 ```
 
 We want this DHCP Server to be the default gateway. If we didn't we'd need to set
-some the `dhcp-option`.
+the router option like: `dhcp-option=option:router,0.0.0.0`.
+
+**NOTE**: Testing while routing a roku through a wireguard vpn showed some issues with
+_Netflix_ although not other channels on the Roku. Comparing this to the Asus router performing
+the same function showed that The DNS-servers were different. We explicitly set these
+2 DNS servers similar to what the router did, which solved the _Netflix_ issues. (The Roku
+showed only 8.8.8.8 and 8.8.4.4 before specifying here)
+
+```
+dhcp-option=option:dns-server,1.1.1.1,10.1.10.1
+```
 
 ## Assign the wired interface a static IP address
 
