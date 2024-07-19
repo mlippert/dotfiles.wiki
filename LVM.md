@@ -50,6 +50,21 @@ sudo lvrename vgkubuntu root ku2204_root
 sudo e2label /dev/mapper/vgkubuntu-ku2204_root "ku2204-root"
 ```
 
+## Removing an LV
+Use the `lvremove [VG]/[LV]` utility to remove (delete) a logical volume from a volume group.
+The LV must be unmounted.
+
+Specifying a VG without an LV will remove **ALL** LV of that VG!
+
+>lvremove  removes  one or more LVs. For standard LVs, this returns the logical extents that were
+>used by the LV to the VG for use by other LVs.
+>Removing an origin LV will also remove all dependent snapshots.
+
+Example removing the `projects` LV from the `vgkubuntu` VG
+```
+sudo lvremove vgkubuntu/projects
+```
+
 
 ## fstab mounting logical volumes
 
