@@ -1,0 +1,53 @@
+Kubuntu Install on Encrypted LVM Partition
+==========================================
+This [askubuntu answer][askubuntu-encrypted-custom-install] helped guide much of the
+instructions on this page. The author [b_laoshi](https://askubuntu.com/users/606758/b-laoshi)
+has said he has a more comprehensive write-up on [his blog][b_laoshi-blog-encrypted-install].
+
+[askubuntu-encrypted-custom-install]: <https://askubuntu.com/a/918030/217789>
+[b_laoshi-blog-encrypted-install]: <https://adventures-in-tech.blogspot.com/2018/10/encrypted-ubuntu-installation-with.html>
+
+## Summary
+
+My goal in setting up a new initial install is to set up the partitions similar to how the
+Ubuntu automated install sets things up for an encrypted LVM partition install.
+
+However, I want to be able to install a 2nd linux OS, probably the next LTS when it comes out,
+**without** overwriting the existing initial boot, so that I can dual boot the old and new OS
+install until the time I'm ready to remove the old install, maybe not until the subsequent LTS
+is released and I can use the OLD partitions as the new NEW.
+
+### Personal additional partitions
+#### userdata
+I use a special _userdata_ partition which I map to `/userdata` and create many soft links from
+/home/**[USER]** to files and directories in /userdata/**[USER]**. This makes it easier to move
+my personal data and configuration settings that don't change from one distribution release to
+another.
+
+#### var
+When I was using many docker images, they are stored by default in `/var`. When `/var` was on the
+root partition, I would occasionally run out of space there which is a pain. I decided that putting
+`/var` in its own partition would make dealing with it (increasing it's size when needed) easier than
+having to change the size of the root partition.
+
+#### others
+I do create other personal partitions, but none that need to be defined at install time.
+
+### Drive Partition Layout
+
+* EFI partition (to be mounted on `/boot/efi` on every installed distribution (300MB) Label: `ESP` Partition Label: `EFI system partition`
+* boot1 partition (to be mounted on `/boot` on a single installed distribution.
+  Use a label to _know_ which distribution it belongs to e.g. `k2204_boot`. (1GB - 1.5GB s/b enough room for 8-12 kernels)
+* boot2 partition (to be mounted on `/boot` on a single installed distribution.
+  Use a label to _know_ which distribution it belongs to e.g. `k2404_boot`. (1GB - 1.5GB)
+* encrypted LUKS LVM physical partition (remainder of space on drive)
+    * lv: root1 (named for example: `k2204`) (40GB)
+    * lv: var1 (named for example: `k2204_var`) (30GB)
+    * lv: userdata (named: `userdata`) (32GB)
+    * lv: swap (named: `swap`) (2GB small because it really shouldn't be needed)
+    * lv: root2 (named for example: `k2404`) to be created before subsequent distro install
+    * lv: var2 (named for example: `k2404_var`) to be created before subsequent distro install
+
+## Pre-install Partition Creation
+
+## Post-install Changes BEFORE REBOOT
