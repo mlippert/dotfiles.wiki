@@ -48,6 +48,69 @@ I do create other personal partitions, but none that need to be defined at insta
     * lv: root2 (named for example: `k2404`) to be created before subsequent distro install
     * lv: var2 (named for example: `k2404_var`) to be created before subsequent distro install
 
-## Pre-install Partition Creation
+## Pre-installion Partition Creation (from live OS boot)
+
+You want to setup LUKS and LVM while manually partitioning!
+
+Boot kubuntu from a Live OS and select the option to try Ubuntu without installing.
+
+### Setup the drive
+
+If this is the 1st install the drive must have a Partition Table (GPT is recommended) and
+these 4 partitions.
+
+Note that setting/changing the GPT Partition name AKA PARTLABEL is done using the `gdisk`
+utility which is not installed on UBUNTU systems by default.
+
+#### EFI partition
+
+- 300MB in size
+- Partition Label: EFI System Partition
+- `FAT32` file system
+- Label ESP
+
+#### boot1 partition
+
+- 1.5GB in size
+- Partition Label: Boot Partition for distro k2204
+- `ext4` file system
+- Label boot_k2204
+
+#### boot2 partition
+
+- 1.5GB in size
+- Partition Label: Boot Partition for distro k2404
+- `ext4` file system
+- Label boot_k2404
+
+#### Encrypted partition
+
+- 1.5GB in size
+- Partition Label: Boot Partition for distro k2404
+- `lvm2_pv` file system
+- Label boot_k2404
+
+
+
+----
+
+1. Partition the drive with your tool of choice: I used fdisk to set mine up on an msdos partition table as follows:
+    * other partitions: existing OSs -- we don't care about these
+    * sdb1: /boot (1G)
+    * sdb2: LUKS partition (the rest of the disk)
+
+2. Setup LUKS
+    * `sudo cryptsetup luksFormat --hash=sha512 --key-size=512 --cipher=aes-xts-plain64 --verify-passphrase /dev/sdb2`
+    * `sudo cryptsetup luksOpen /dev/sdb2 CryptDisk`
+    * While not necessary, it is a good idea to fill your LUKS partition with zeros so that the partition, in an encrypted state, is filled with random data. `sudo dd if=/dev/zero of=/dev/mapper/CryptDisk bs=4M` _BEWARE, this could take a really long time!_
+
+3. Setup LVM on /dev/mapper/CryptDisk
+    * `sudo pvcreate /dev/mapper/CryptDisk`
+    * `sudo vgcreate vg0 /dev/mapper/CryptDisk`
+    * `sudo lvcreate -n swap -L 2G vg0`
+    * `sudo lvcreate -n root -L 10G vg0`
+    * `sudo lvcreate -n home -l +100%FREE vg0`
+
+----
 
 ## Post-install Changes BEFORE REBOOT
