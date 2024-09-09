@@ -48,19 +48,23 @@ I do create other personal partitions, but none that need to be defined at insta
     * lv: root2 (named for example: `k2404`) to be created before subsequent distro install
     * lv: var2 (named for example: `k2404_var`) to be created before subsequent distro install
 
-## Pre-installion Partition Creation (from live OS boot)
+## Pre-installion Partition Creation: direct and LVM (from live OS boot)
 
 You want to setup LUKS and LVM while manually partitioning!
 
 Boot kubuntu from a Live OS and select the option to try Ubuntu without installing.
 
-### Setup the drive
+### Setup the direct drive partitions
 
 If this is the 1st install the drive must have a Partition Table (GPT is recommended) and
 these 4 partitions.
 
 Note that setting/changing the GPT Partition name AKA PARTLABEL is done using the `gdisk`
-utility which is not installed on UBUNTU systems by default.
+utility which is not installed on UBUNTU systems by default. Also note that although I think
+it's helpful to set the labels, it is not necessary.
+
+I'm not listing any commands to accomplish setting up these partitions, use the tools you're
+comfortable with, such as _KDE Partition Manager_, _fdisk_, _gdisk_ or _parted_.
 
 #### EFI partition
 
@@ -90,9 +94,51 @@ utility which is not installed on UBUNTU systems by default.
 - `lvm2_pv` file system
 - Label boot_k2404
 
+### Setup LUKS (encrypt lvm2_pv partition)
+
+The default encryption options should be good, so they aren't specified in the following
+command to _luksFormat_ the `lvm2_pv` partition.
+
+* `sudo cryptsetup --verbose luksFormat --hash=sha512 --key-size=512 --cipher=aes-xts-plain64 --verify-passphrase /dev/nvme0n1p4`
+
+Next open the LUKS formatted partition giving it the name in /dev/mapper it will be
+known by. (I like the name b-laoshi used in his answer, so I'm using it here.
+The 22.04 Kubuntu install named it `nvme0n1p4_crypt`).
+
+* `sudo cryptsetup --verbose luksOpen /dev/nvme0n1p4 CryptDisk`
+* While not necessary, it is a good idea to fill your LUKS partition with zeros so
+  that the partition, in an encrypted state, is filled with random data.  
+  `sudo dd if=/dev/zero of=/dev/mapper/CryptDisk bs=4M` _BEWARE, this could take a really long time!_
+
+The encrypted partition (`/dev/mapper/CryptDisk`) is now ready to be given to LVM as a physical volume (pv).
+
+### Setup LVM
+
+#### Create the PV, VG and LVs
+
+Only create the LVs for the initial distro (in this example k2204 for `/`, and k2204_var
+for `/var` for a Kubuntu 22.04 install). You can create the LVs for a 2nd distro when you're
+ready to install it, say in 2 years for 26.04.
+
+* `sudo pvcreate /dev/mapper/CryptDisk`
+* `sudo vgcreate vgkubuntu /dev/mapper/CryptDisk`
+* `sudo lvcreate -L 40G -n k2404 vgkubuntu`
+* `sudo lvcreate -L 30G -n k2404_var vgkubuntu`
+* `sudo lvcreate -L 32G -n userdata vgkubuntu`
+* `sudo lvcreate -n swap -L 2G vgkubuntu`
+
+#### Format the LVs with the desired file systems
+
+This could wait and be done during install if you want.
+
+* `sudo mkfs.ext4 -L k2404 /dev/mapper/vgkubuntu-k2404`
+* `sudo mkfs.ext4 -L k2404_var /dev/mapper/vgkubuntu-k2404_var`
+* `sudo mkfs.ext4 -L userdata /dev/mapper/vgkubuntu-userdata`
 
 
 ----
+_Copied from the askubuntu answer for reference:_
+
 
 1. Partition the drive with your tool of choice: I used fdisk to set mine up on an msdos partition table as follows:
     * other partitions: existing OSs -- we don't care about these
