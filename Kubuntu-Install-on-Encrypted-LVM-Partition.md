@@ -37,16 +37,16 @@ I do create other personal partitions, but none that need to be defined at insta
 
 * EFI partition (to be mounted on `/boot/efi` on every installed distribution (300MB) Label: `ESP` Partition Label: `EFI system partition`
 * boot1 partition (to be mounted on `/boot` on a single installed distribution.
-  Use a label to _know_ which distribution it belongs to e.g. `k2204_boot`. (1GB - 1.5GB s/b enough room for 8-12 kernels)
+  Use a label to _know_ which distribution it belongs to e.g. `ku2204_boot`. (1GB - 1.5GB s/b enough room for 8-12 kernels)
 * boot2 partition (to be mounted on `/boot` on a single installed distribution.
-  Use a label to _know_ which distribution it belongs to e.g. `k2404_boot`. (1GB - 1.5GB)
+  Use a label to _know_ which distribution it belongs to e.g. `ku2404_boot`. (1GB - 1.5GB)
 * encrypted LUKS LVM physical partition (remainder of space on drive)
-    * lv: root1 (named for example: `k2204`) (40GB)
-    * lv: var1 (named for example: `k2204_var`) (30GB)
+    * lv: root1 (named for example: `ku2204`) (40GB)
+    * lv: var1 (named for example: `ku2204_var`) (30GB)
     * lv: userdata (named: `userdata`) (32GB)
     * lv: swap (named: `swap`) (2GB small because it really shouldn't be needed)
-    * lv: root2 (named for example: `k2404`) to be created before subsequent distro install
-    * lv: var2 (named for example: `k2404_var`) to be created before subsequent distro install
+    * lv: root2 (named for example: `ku2404`) to be created before subsequent distro install
+    * lv: var2 (named for example: `ku2404_var`) to be created before subsequent distro install
 
 ## Pre-installion Partition Creation: direct and LVM (from live OS boot)
 
@@ -78,21 +78,21 @@ comfortable with, such as _KDE Partition Manager_, _fdisk_, _gdisk_ or _parted_.
 - 1.5GB in size
 - Partition Label: Boot Partition for distro k2204
 - `ext4` file system
-- Label boot_k2204
+- Label ku2204_boot
 
 #### boot2 partition
 
 - 1.5GB in size
 - Partition Label: Boot Partition for distro k2404
 - `ext4` file system
-- Label boot_k2404
+- Label ku2404_boot
 
 #### Encrypted partition
 
 - 1.5GB in size
-- Partition Label: Boot Partition for distro k2404
+- Partition Label: Encrypted LVM Partition
 - `lvm2_pv` file system
-- Label boot_k2404
+
 
 ### Setup LUKS (encrypt lvm2_pv partition)
 
@@ -116,14 +116,14 @@ The encrypted partition (`/dev/mapper/CryptDisk`) is now ready to be given to LV
 
 #### Create the PV, VG and LVs
 
-Only create the LVs for the initial distro (in this example k2204 for `/`, and k2204_var
-for `/var` for a Kubuntu 22.04 install). You can create the LVs for a 2nd distro when you're
+Only create the LVs for the initial distro (in this example ku2404 for `/`, and ku2404_var
+for `/var` for a Kubuntu 24.04 install). You can create the LVs for a 2nd distro when you're
 ready to install it, say in 2 years for 26.04.
 
 * `sudo pvcreate /dev/mapper/CryptDisk`
 * `sudo vgcreate vgkubuntu /dev/mapper/CryptDisk`
-* `sudo lvcreate -L 40G -n k2404 vgkubuntu`
-* `sudo lvcreate -L 30G -n k2404_var vgkubuntu`
+* `sudo lvcreate -L 40G -n ku2404 vgkubuntu`
+* `sudo lvcreate -L 30G -n ku2404_var vgkubuntu`
 * `sudo lvcreate -L 32G -n userdata vgkubuntu`
 * `sudo lvcreate -n swap -L 2G vgkubuntu`
 
@@ -131,8 +131,8 @@ ready to install it, say in 2 years for 26.04.
 
 This could wait and be done during install if you want.
 
-* `sudo mkfs.ext4 -L k2404 /dev/mapper/vgkubuntu-k2404`
-* `sudo mkfs.ext4 -L k2404_var /dev/mapper/vgkubuntu-k2404_var`
+* `sudo mkfs.ext4 -L ku2404 /dev/mapper/vgkubuntu-ku2404`
+* `sudo mkfs.ext4 -L ku2404_var /dev/mapper/vgkubuntu-ku2404_var`
 * `sudo mkfs.ext4 -L userdata /dev/mapper/vgkubuntu-userdata`
 
 
