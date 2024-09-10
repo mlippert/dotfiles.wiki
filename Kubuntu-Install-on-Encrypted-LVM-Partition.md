@@ -160,3 +160,40 @@ _Copied from the askubuntu answer for reference:_
 ----
 
 ## Post-install Changes BEFORE REBOOT
+
+
+----
+_Copied from the askubuntu answer for reference:_
+
+
+**Post-installation configuration from live OS**
+
+This bit is really important if you want your system to boot! I spent quite a bit of time researching this to figure out these post-installation steps. In my case I was actually doing it because I wanted to customize the size of /boot on /dev/sda, but all that work should carry over to your situation as well.
+1. In a terminal, type the following and look for the UUID of /dev/sdb2. Take note of that UUID for later.
+    * `sudo blkid | grep LUKS`
+    * The important line on my machine reads  
+      `/dev/sdb2: UUID="bd3b598d-88fc-476e-92bb-e4363c98f81d" TYPE="crypto_LUKS" PARTUUID="50d86889-02"`
+2. Next lets get the newly installed system mounted again so we can make some more changes.
+    * `sudo mount /dev/vg0/root /mnt`
+    * `sudo mount /dev/vg0/home /mnt/home` # this is probably not necessary
+    * `sudo mount /dev/sdb1 /mnt/boot`
+    * `sudo mount --bind /dev /mnt/dev` # I'm not entirely sure this is necessary
+    * `sudo mount --bind /run/lvm /mnt/run/lvm`
+    * _(Only if you're using EFI):_ `sudo mount /dev/sd*/your/efi/partition /mnt/boot/efi`
+3. Now run `sudo chroot /mnt` to access the installed system
+4. From the chroot, mount a couple more things
+    * `mount -t proc proc /proc`
+    * `mount -t sysfs sys /sys`
+    * `mount -t devpts devpts /dev/pts`
+
+5. Setup crypttab. Using your favorite text editor, create the file /etc/crypttab and add the following line, changing out the UUID with the UUID of your disk.
+    * `CryptDisk UUID=bd3b598d-88fc-476e-92bb-e4363c98f81d none luks,discard`
+
+6. Lastly, rebuild some boot files.
+
+    * `update-initramfs -k all -c`
+    * `update-grub`
+
+7. Reboot, and the system should ask for a password to decrypt on boot!
+
+----
