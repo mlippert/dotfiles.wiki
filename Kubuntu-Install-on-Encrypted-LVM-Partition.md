@@ -161,6 +161,50 @@ _Copied from the askubuntu answer for reference:_
 
 ## Post-install Changes BEFORE REBOOT
 
+### Setup the crypttab
+
+The `/etc/crypttab file describes encrypted block devices that are set up during system boot.
+
+Mount the newly install root to /mnt (note we could also mount `/dev/mapper/vgkubuntu-ku2404` _it's the same partition_)
+* `sudo mount `/dev/vgkubuntu/ku2404 /mnt`
+* Find the UUID of the encrypted partition for the crypttab entry
+    * `sudo blkid | grep LUKS`
+* Using your favorite text editor, create the file `/mnt/etc/crypttab` and add the following line,
+  changing out the UUID with the UUID of your disk.  
+    `CryptDisk UUID=bd3b598d-88fc-476e-92bb-e4363c98f81d none luks,discard`
+
+### Update the initramfs boot file and grub
+
+#### Mount the other partitions for the new install
+
+You will need to know the drive/partition names of the EFI partition and the boot partition
+you specified during the install. In the examples I've used `nvme0n1p1` is the EFI partition
+and `nvme0n1p2` is the boot1 partition used for the install (the 2nd install may have used
+the boot2 partition; `nvme0n1p3`).
+
+* `sudo mount /dev/vgkubuntu/ku2404 /mnt`
+* `sudo mount /dev/nvme0n1p2 /mnt/boot`
+* _(Only if you're using EFI):_ `sudo mount /dev/nvme0n1p1 /mnt/boot/efi`
+* `sudo mount /dev/vgkubuntu/ku2404_var /mnt/var`
+* `sudo mount --bind /run/lvm /mnt/run/lvm`
+
+#### chroot (to rebase root to that install)
+
+* `sudo chroot /mnt` to access the installed system
+
+From the chroot, mount a couple more things
+
+* `mount -t proc proc /proc`
+* `mount -t sysfs sys /sys`
+* `mount -t devpts devpts /dev/pts`
+
+
+#### Rebuild the boot files for the new install w/ the new crypttab file
+    * `update-initramfs -k all -c`
+    * `update-grub`
+
+Reboot, and the system should ask for a password to decrypt on boot!
+
 
 ----
 _Copied from the askubuntu answer for reference:_
