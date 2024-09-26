@@ -1,5 +1,25 @@
 Kubuntu Install on Encrypted LVM Partition
 ==========================================
+
+**!!! NOTE !!!**
+
+The new Ubuntu installer DOES NOT SUPPORT installing to an existing
+_encrypted_ LVM partition, I'm not sure it even supports installing to any existing
+LVM partition!
+
+When I tried it, explicitly specifying mounting the existing ESP
+partition to `/boot/efi`, a new non-LVM partition to `/boot` and a new LV on an encrypted
+partition to `/` (which I had made accessible via cryptsetup in the live OS before running the
+installer). The install failed with an error and booting was broken requiring me to fix it by
+mounting my existing partitions in /mnt, and chroot'ing as specified below, and running `grub-install`
+and `update-grub`.
+
+A bug was filed about this [bug 2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
+
+The install error I got was:
+```
+```
+
 This [askubuntu answer][askubuntu-encrypted-custom-install] helped guide much of the
 instructions on this page. The author [b_laoshi](https://askubuntu.com/users/606758/b-laoshi)
 has said he has a more comprehensive write-up on [his blog][b_laoshi-blog-encrypted-install].
@@ -166,7 +186,7 @@ _Copied from the askubuntu answer for reference:_
 The `/etc/crypttab file describes encrypted block devices that are set up during system boot.
 
 Mount the newly install root to /mnt (note we could also mount `/dev/mapper/vgkubuntu-ku2404` _it's the same partition_)
-* `sudo mount `/dev/vgkubuntu/ku2404 /mnt`
+* `sudo mount /dev/vgkubuntu/ku2404 /mnt`
 * Find the UUID of the encrypted partition for the crypttab entry
     * `sudo blkid | grep LUKS`
 * Using your favorite text editor, create the file `/mnt/etc/crypttab` and add the following line,
@@ -186,6 +206,7 @@ the boot2 partition; `nvme0n1p3`).
 * `sudo mount /dev/nvme0n1p2 /mnt/boot`
 * _(Only if you're using EFI):_ `sudo mount /dev/nvme0n1p1 /mnt/boot/efi`
 * `sudo mount /dev/vgkubuntu/ku2404_var /mnt/var`
+* `sudo mount --bind /dev /mnt/dev`
 * `sudo mount --bind /run/lvm /mnt/run/lvm`
 
 #### chroot (to rebase root to that install)
