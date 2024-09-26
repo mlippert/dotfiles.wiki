@@ -3,7 +3,7 @@ Kubuntu Install on Encrypted LVM Partition
 
 > [!Caution]
 >
-> The new Ubuntu installer DOES NOT SUPPORT installing to an existing
+> The new **24.04 Ubuntu/Kubuntu installer** DOES NOT SUPPORT installing to an existing
 > _encrypted_ LVM partition, I'm not sure it even supports installing to any existing
 > LVM partition!
 >
