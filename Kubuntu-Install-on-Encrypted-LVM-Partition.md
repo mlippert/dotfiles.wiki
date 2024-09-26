@@ -1,7 +1,7 @@
 Kubuntu Install on Encrypted LVM Partition
 ==========================================
 
-**!!! NOTE !!!**
+<span style="font-size: 14pt; font-color: red;">**!!! NOTE !!!**</span>
 
 The new Ubuntu installer DOES NOT SUPPORT installing to an existing
 _encrypted_ LVM partition, I'm not sure it even supports installing to any existing
