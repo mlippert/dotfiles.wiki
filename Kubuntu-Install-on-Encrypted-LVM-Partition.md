@@ -18,6 +18,7 @@ A bug was filed about this [bug 2065236](https://bugs.launchpad.net/ubuntu-deskt
 
 The install error I got was:
 ```
+The bootloader could not be installed. The installation command <pre>grub-mkconfig -o /boot/grub/grub.cfg</pre> returned error code 1.
 ```
 
 This [askubuntu answer][askubuntu-encrypted-custom-install] helped guide much of the
