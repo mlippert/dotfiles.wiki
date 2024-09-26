@@ -16,6 +16,7 @@ Kubuntu Install on Encrypted LVM Partition
 >
 > An Ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
 > I found the link in this [askubuntu question/answers](https://askubuntu.com/questions/918021/encrypted-custom-install).
+> Also there's a discussion in this [ubuntu forums thread](https://ubuntuforums.org/showthread.php?t=2497501).
 >
 > The install error I got was:
 > ```
