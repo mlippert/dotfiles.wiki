@@ -1,30 +1,31 @@
 Kubuntu Install on Encrypted LVM Partition
 ==========================================
 
-<span style="font-size: 14pt; font-color: red;">**!!! NOTE !!!**</span>
+> [!Caution]
+>
+> The new Ubuntu installer DOES NOT SUPPORT installing to an existing
+> _encrypted_ LVM partition, I'm not sure it even supports installing to any existing
+> LVM partition!
+>
+> When I tried it, explicitly specifying mounting the existing ESP partition to `/boot/efi`,
+> a new non-LVM partition to `/boot` and a new LV on an encrypted partition to `/` (which
+> I had made accessible via cryptsetup in the live OS before running the installer). The
+> install failed with an error and booting was broken requiring me to fix it by mounting
+> my existing partitions in /mnt, and chroot'ing as specified below, and running
+> `grub-install` and `update-grub`.
+>
+> An Ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
+> I found the link in this [askubuntu question/answers](https://askubuntu.com/questions/918021/encrypted-custom-install).
+>
+> The install error I got was:
+> ```
+> The bootloader could not be installed. The installation command <pre>grub-mkconfig -o /boot/grub/grub.cfg</pre> returned error code 1.
+> ```
 
-The new Ubuntu installer DOES NOT SUPPORT installing to an existing
-_encrypted_ LVM partition, I'm not sure it even supports installing to any existing
-LVM partition!
-
-When I tried it, explicitly specifying mounting the existing ESP
-partition to `/boot/efi`, a new non-LVM partition to `/boot` and a new LV on an encrypted
-partition to `/` (which I had made accessible via cryptsetup in the live OS before running the
-installer). The install failed with an error and booting was broken requiring me to fix it by
-mounting my existing partitions in /mnt, and chroot'ing as specified below, and running `grub-install`
-and `update-grub`.
-
-An Ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
-I found the link in this [askubuntu question](https://askubuntu.com/questions/918021/encrypted-custom-install).
-
-The install error I got was:
-```
-The bootloader could not be installed. The installation command <pre>grub-mkconfig -o /boot/grub/grub.cfg</pre> returned error code 1.
-```
-
-This [askubuntu answer][askubuntu-encrypted-custom-install] helped guide much of the
-instructions on this page. The author [b_laoshi](https://askubuntu.com/users/606758/b-laoshi)
-has said he has a more comprehensive write-up on [his blog][b_laoshi-blog-encrypted-install].
+> [!Note]
+> This [askubuntu answer][askubuntu-encrypted-custom-install] helped guide much of the
+> instructions on this page. The author [b_laoshi](https://askubuntu.com/users/606758/b-laoshi)
+> has said he has a more comprehensive write-up on [his blog][b_laoshi-blog-encrypted-install].
 
 [askubuntu-encrypted-custom-install]: <https://askubuntu.com/a/918030/217789>
 [b_laoshi-blog-encrypted-install]: <https://adventures-in-tech.blogspot.com/2018/10/encrypted-ubuntu-installation-with.html>
