@@ -225,8 +225,8 @@ From the chroot, mount a couple more things
 
 
 #### Rebuild the boot files for the new install w/ the new crypttab file
-    * `update-initramfs -k all -c`
-    * `update-grub`
+* `update-initramfs -k all -c`
+* `update-grub`
 
 Reboot, and the system should ask for a password to decrypt on boot!
 
@@ -266,3 +266,75 @@ This bit is really important if you want your system to boot! I spent quite a bi
 7. Reboot, and the system should ask for a password to decrypt on boot!
 
 ----
+
+## 24.04 Installation workaround to dual boot
+
+In order to workaround the fact that the installer just breaks things when attempting to install
+on existing encrypted LVs (even when using the Live boot to decrypt the encrypted partition first
+and pre-defining all of the necessary LVs as defined above). The installer does let you specify to
+use the LVs (and the non-encrypted existing ESP and new partition for `/boot`) but then fails breaking
+existing boot.
+
+1. Free up enough space for a regular partition for root ('/'), I think 12GB should be enough.
+2. Create the 12GB partition formatted as ext4 for a temp_root install target.
+3. Install 24.04 specifying the `/boot` partition the `/boot/efi` partition and this temp root `/`
+   partition.
+4. After install go back to the Live Kubuntu.
+
+The idea now is to copy everything on the temp_root partition to the encrypted LV you have created
+for it. Something like this (from the command line in ubuntu home):
+
+(this is assuming the existing boot is kubuntu 22.04 and the new install is Kubuntu 24.04, and the
+partition layout is similar to what's described above)
+```
+# Assuming the new temp root partition is /dev/nvme0n1p5, unmount it
+sudo umount /dev/nvme0n1p5
+
+# Assuming the encrypted partition is /dev/nvme0n1p4, decrypt it
+sudo cryptsetup --verbose luksOpen /dev/nvme0n1p4 CryptDisk
+
+# Block copy the new install to the encrypted LV (**triple check these device names!**)
+sudo dd if=/dev/nvme0n1p5 of=/dev/mapper/vgkubuntu-ku2404 bs=4M conv=sync status=progress
+
+# copied fs is smaller than target partition size, expand it to use entire partition
+sudo resize2fs /dev/mapper/vgkubuntu-ku2404
+
+# Create some mount points and mount the LVs for the new install and for the
+# existing install used for reference
+mkdir -p tmp/ku2404 tmp/ku2404_var tmp/ku2204
+cd tmp
+sudo mount /dev/vgkubuntu/ku2404 ku2404
+sudo mount /dev/vgkubuntu/ku2404_var ku2404_var
+sudo mount /dev/vgkubuntu/ku2404 ku2404
+
+# Move the contents of the new installed /var to the partition created for it
+sudo rsync -av ku2404/var/ ku2404_var/
+sudo rm -r ku2404/var
+sudo mkdir ku2404/var
+sudo umount ku2404_var
+sudo mount /dev/vgkubuntu/ku2404_var ku2404/var
+
+# Edit the new install's /etc/fstab to specify the correct root, /boot, /boot/efi, /var to mount
+# comparing to the old (ku2204) install's fstab may help
+sudo vim ku2204/etc/fstab ku2404/etc/fstab
+# I also had some additional users I wanted to copy over so I took this time to edit ku2404/etc/passwd and ku2404/etc/group
+
+# Copy the /etc/crypttab from the existing ku2204 to the new ku2404
+sudo cp ku2204/etc/crypttab ku2404/etc/crypttab
+
+# Change the name of the decrypted device to match what you named it here 'CryptDisk' or
+# open it with the same name the ku2204 boot uses.
+sudo vim ku2404/etc/crypttab
+
+# We want to enable the 'os-prober' despite the potential security risk
+# uncomment or add 'GRUB_DISABLE_OS_PROBER=false' in /etc/default/grub
+sudo vim ku2404/etc/default/grub
+
+# Now fix grub and the initramfs of the new boot
+# Use the instructions above to mount all the necessary things under ku2404
+# boot boot/efi var (already done) dev run/lvm (you make have to create the run/lvm mount point first)
+# chroot to ku2404
+# mount proc sys and dev/pts
+update-initramfs -k all -c
+update-grub
+```
