@@ -15,6 +15,7 @@ mounting my existing partitions in /mnt, and chroot'ing as specified below, and 
 and `update-grub`.
 
 An Ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
+I found the link in this [askubuntu question](https://askubuntu.com/questions/918021/encrypted-custom-install).
 
 The install error I got was:
 ```
