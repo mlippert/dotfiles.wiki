@@ -14,7 +14,7 @@ installer). The install failed with an error and booting was broken requiring me
 mounting my existing partitions in /mnt, and chroot'ing as specified below, and running `grub-install`
 and `update-grub`.
 
-A ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
+An Ubuntu launchpad bug was filed about this [2065236](https://bugs.launchpad.net/ubuntu-desktop-provision/+bug/2065236).
 
 The install error I got was:
 ```
