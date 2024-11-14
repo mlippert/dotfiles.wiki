@@ -100,16 +100,23 @@ comfortable with, such as _KDE Partition Manager_, _fdisk_, _gdisk_ or _parted_.
 #### boot1 partition
 
 - 1.5GB in size
-- Partition Label: Boot Partition for distro k2204
+- Partition Label: Boot Partition for Kubuntu 22.04
 - `ext4` file system
 - Label ku2204_boot
 
 #### boot2 partition
 
 - 1.5GB in size
-- Partition Label: Boot Partition for distro k2404
+- Partition Label: Boot Partition for Kubuntu 24.04
 - `ext4` file system
 - Label ku2404_boot
+
+#### OS staging partition _(only for workaround install)_
+
+- 12.05GB in size
+- Partition Label: Install staging 4 copy to encr part
+- `ext4` file system
+- Label OS_staging_area
 
 #### Encrypted partition
 
@@ -276,6 +283,10 @@ use the LVs (and the non-encrypted existing ESP and new partition for `/boot`) b
 existing boot.
 
 1. Free up enough space for a regular partition for root ('/'), I think 12GB should be enough.
+    - Assuming you've got the free (unused) space in your encrypted pv. the _KDE Partition Manager_
+      worked great to make the pv partition smaller (I did this while it was decrypted). Then I booted
+      the live USB and used _KDE Partition Manager_ to move the pv partition while it was still encrypted
+      (assuming you're a little anal like I am and want the new partitions before it)
 2. Create the 12GB partition formatted as ext4 for a temp_root install target.
 3. Install 24.04 specifying the `/boot` partition the `/boot/efi` partition and this temp root `/`
    partition.
