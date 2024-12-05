@@ -34,6 +34,42 @@ net.ipv4.ip_forward = 1
 
 You can run `sudo sysctl -p` to reload and have the ip forwarding take effect right away.
 
+## wg-quick
+
+Once you've set up the wireguard conf file in /etc/wireguard (lets call it wg0.conf) you can start
+up wireguard using `wg-quick` to see that it works:
+
+```
+# switch to root
+sudo -i
+cd /etc/wireguard
+wg-quick up wg0
+# if all works bring it down
+wg-quick down wg0
+```
+
+## Autostart the "wg0" wireguard interface
+I'm using "wg0" as the example configuration file/interface name.
+
+Use the wg-quick systemd service to start and run the wireguard interface.
+
+Note that you specify the wireguard conf file to the wg-quick service by appending `@`
+and the name of the conf file found in `/etc/wireguard`.
+
+First start it and double-check its status
+
+```
+systemctl start wg-quick@wg0
+systemctl status wg-quick@wg0
+```
+
+If it is all working, enable the service so it will be restarted when the
+system is restarted
+
+```
+systemctl enable wg-quick@wg0
+```
+
 [ip-fwding]: <https://linuxconfig.org/how-to-turn-on-off-ip-forwarding-in-linux> "IP forwarding in linux"
 [wg-quick]: <https://manpages.ubuntu.com/manpages/jammy/man8/wg-quick.8.html> "wg-quick man page (Ubuntu)"
 
