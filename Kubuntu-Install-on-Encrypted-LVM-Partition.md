@@ -274,7 +274,7 @@ This bit is really important if you want your system to boot! I spent quite a bi
 
 ----
 
-## 24.04 Installation workaround to dual boot
+## 24.04 Installation workaround to install on existing LVM partition
 
 In order to workaround the fact that the installer just breaks things when attempting to install
 on existing encrypted LVs (even when using the Live boot to decrypt the encrypted partition first
@@ -297,6 +297,9 @@ for it. Something like this (from the command line in ubuntu home):
 
 (this is assuming the existing boot is kubuntu 22.04 and the new install is Kubuntu 24.04, and the
 partition layout is similar to what's described above)
+
+I've created a shell script to automate much of the steps listed below: [cpy-tmp-os.sh](/files/cpy-tmp-os.sh "Post Install helper script")
+
 ```
 # Assuming the new temp root partition is /dev/nvme0n1p5, unmount it
 sudo umount /dev/nvme0n1p5
