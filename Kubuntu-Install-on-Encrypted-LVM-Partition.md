@@ -10,7 +10,7 @@ Kubuntu Install on Encrypted LVM Partition
 > I've now verifies it DOES NOT SUPPORT installing on ANY existing LVM partition even w/o
 > encryption involved.
 >
-> For my workaround for this see the section [24.04 Installation workaround to install on existing LVM partition](#24.04-Installation-workaround-to-install-on-existing-LVM-partition).
+> For my workaround for this see the section [24.04 Installation workaround to install on existing LVM partition](#2404-installation-workaround-to-install-on-existing-lvm-partition).
 >
 > When I tried it, explicitly specifying mounting the existing ESP partition to `/boot/efi`,
 > a new non-LVM partition to `/boot` and a new LV on an encrypted partition to `/` (which
