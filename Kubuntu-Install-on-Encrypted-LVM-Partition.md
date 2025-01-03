@@ -298,7 +298,8 @@ for it. Something like this (from the command line in ubuntu home):
 (this is assuming the existing boot is kubuntu 22.04 and the new install is Kubuntu 24.04, and the
 partition layout is similar to what's described above)
 
-I've created a shell script to automate much of the steps listed below: [cpy-tmp-os.sh](/files/cpy-tmp-os.sh "Post Install helper script")
+I've created a shell script to automate much of the steps listed below:
+[cpy-tmp-os.sh](files/cpy-tmp-os.sh "Post Install helper script")
 
 ```
 # Assuming the new temp root partition is /dev/nvme0n1p5, unmount it
