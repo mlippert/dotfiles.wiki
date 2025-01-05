@@ -37,7 +37,7 @@ EFI_DEV=/dev/nvme0n1p1
 # If the LVM PV is encrypted we will decrypt it, AND expect an unencrypted boot
 # partition to mount at /boot.
 ENCR_LVM_DEV=/dev/nvme0n1p4
-BOOT_DEV=/dev/mvme0n1p3
+BOOT_DEV=/dev/nvme0n1p3
 
 # LVM names
 VG=vgkubuntu
@@ -159,7 +159,7 @@ UpdateBoot()
 {
     # chroot to where the target OS partition is mounted (with all necessary other
     # sub-mounts) then mount a couple more things needed and rebuild the initramfs and grub
-    chroot $TGT_ROOT_LV bash -s <<- EOF
+    chroot tmp/$TGT_ROOT_LV bash -s <<- EOF
 		mount -t proc proc /proc
 		mount -t sysfs sys /sys
 		mount -t devpts devpts /dev/pts
@@ -222,6 +222,19 @@ if [ "$EUID" -ne 0 ]; then
     echo
     Help
     exit -1
+fi
+
+# It seems that after the install, the VG isn't always (ever?) available so
+# if the /dev/mapper links are missing (test for block device), make the VG available.
+if [[ ! -b "$TGT_ROOT_DEV" ]]
+then
+	echo "${RED}WARNING:${RESET} ${BOLD}Could not find $TGT_ROOT_DEV.${RESET}"
+	echo "It seems that sometimes after the install the VG isn't 'available' and so"
+	echo "the links in /dev/mapper and /dev/<vg>/ have not been created."
+	echo "Attempting to run the command to make the $VG VG available, but exiting"
+	echo "rather than continuing, so it can be verified, and then the command can be rerun."
+	vgchange --available y $VG
+    exit -2
 fi
 
 COMMAND=$1
@@ -292,7 +305,7 @@ then
     mv var var_install
     mkdir var
     mount $TGT_VAR_DEV var
-    rsync -av var_install/ var/
+    rsync -a --info=progress2 var_install/ var/
     rm -r var_install
     popd
 fi
@@ -306,6 +319,12 @@ then
 fi
 mount $EFI_DEV $TGT_ROOT_LV/boot/efi
 mount --bind /dev $TGT_ROOT_LV/dev
+
+# The $TGT_ROOT_LV/run/lvm directory may not exist, so check and create it if needed
+if [[ ! -d "$TGT_ROOT_LV/run/lvm" ]]
+then
+	mkdir $TGT_ROOT_LV/run/lvm
+fi
 mount --bind /run/lvm $TGT_ROOT_LV/run/lvm
 
 if (( LVM_ON_ENCR_PART ))
