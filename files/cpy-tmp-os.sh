@@ -225,15 +225,16 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # It seems that after the install, the VG isn't always (ever?) available so
-# if the /dev/mapper links are missing (test for block device), make the VG available.
-if [[ ! -b "$TGT_ROOT_DEV" ]]
+# if the LVM pv isn't encrypted (decrypted should make the VG available)
+# AND the /dev/mapper links are missing (test for block device), make the VG available.
+if ! ((LVM_ON_ENCR_PART)) && [ ! -b "$TGT_ROOT_DEV" ]
 then
-	echo "${RED}WARNING:${RESET} ${BOLD}Could not find $TGT_ROOT_DEV.${RESET}"
-	echo "It seems that sometimes after the install the VG isn't 'available' and so"
-	echo "the links in /dev/mapper and /dev/<vg>/ have not been created."
-	echo "Attempting to run the command to make the $VG VG available, but exiting"
-	echo "rather than continuing, so it can be verified, and then the command can be rerun."
-	vgchange --available y $VG
+    echo "${RED}WARNING:${RESET} ${BOLD}Could not find $TGT_ROOT_DEV.${RESET}"
+    echo "It seems that sometimes after the install the VG isn't 'available' and so"
+    echo "the links in /dev/mapper and /dev/<vg>/ have not been created."
+    echo "Attempting to run the command to make the $VG VG available, but exiting"
+    echo "rather than continuing, so it can be verified, and then the command can be rerun."
+    vgchange --available y $VG
     exit -2
 fi
 
@@ -251,9 +252,12 @@ case $COMMAND in
         UpdateBoot
         exit 0
         ;;
+    *)
+        echo "${RED}ERROR:${RESET} ${BOLD}'$COMMAND' is an unknown command.${RESET}"
+        Help
+        exit -1
+        ;;
 esac
-
-exit
 
 
 ################################################################################
@@ -279,6 +283,17 @@ then
         echo "cryptsetup failed w/ error code $ERR"
         exit $ERR
     fi
+
+    # sleep for 1 second to let the /dev/mapper VG links be created
+    sleep 1
+
+    # verify the VG links exist now
+    if [ ! -b "$TGT_ROOT_DEV" ]
+    then
+        echo "${RED}ERROR:${RESET} ${BOLD}Could not find $TGT_ROOT_DEV.${RESET}"
+        echo "sleeping 1 second did not suffice, perhaps the vgchange command will do better?"
+        exit -2
+    fi
 fi
 
 # Block copy the new install to the encrypted LV (**triple check these device names!**)
@@ -301,13 +316,17 @@ mount $OLD_ROOT_DEV $OLD_ROOT_LV
 # If there is a target var partion move the contents of the new installed /var to that partition and mount it
 if (( USE_VAR_PART ))
 then
-    pushd $TGT_ROOT_LV
+    pushd $TGT_ROOT_LV >/dev/null
+    echo "rename installation /var to /var_install"
     mv var var_install
+    echo "create a new /var directory as a mount point for the var partition,"
+    echo "mount the var partition and copy /var_install to it"
     mkdir var
     mount $TGT_VAR_DEV var
     rsync -a --info=progress2 var_install/ var/
+    echo "remove the /var_install directory"
     rm -r var_install
-    popd
+    popd >/dev/null
 fi
 
 # These mounts are needed for when the 2nd part 'cpy-tmp-os.sh update-boot' is run
@@ -323,7 +342,7 @@ mount --bind /dev $TGT_ROOT_LV/dev
 # The $TGT_ROOT_LV/run/lvm directory may not exist, so check and create it if needed
 if [[ ! -d "$TGT_ROOT_LV/run/lvm" ]]
 then
-	mkdir $TGT_ROOT_LV/run/lvm
+    mkdir $TGT_ROOT_LV/run/lvm
 fi
 mount --bind /run/lvm $TGT_ROOT_LV/run/lvm
 
@@ -332,7 +351,7 @@ then
     echo "Copy the /etc/crypttab from the existing $OLD_ROOT_LV to the new $TGT_ROOT_LV"
     cp $OLD_ROOT_LV/etc/crypttab $TGT_ROOT_LV/etc/crypttab
     echo
-    echo "!!! You still need to edit the new $TGT_ROOT_LV/etc/crypttab"
+    echo "!!! You still need to edit the new tmp/$TGT_ROOT_LV/etc/crypttab"
     echo "!!! to change the name of the decrypted device to match what you named it here 'CryptDisk'"
     echo "!!! or open it with the same name the ku2204 boot uses."
     echo "sudo vim $TGT_ROOT_LV/etc/crypttab"
