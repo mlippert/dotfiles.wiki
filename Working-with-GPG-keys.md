@@ -1,8 +1,8 @@
 # Working with GPG keys #
 
-## Overview of setting up a new Riff GPG key
+## Overview of setting up a new GPG key
 
-1. Create a new key for your rifflearning.com email
+1. Create a new key for your name/email e.g. mike@rifflearning.com
 1. Add a subkey for signing
 1. Export your public key to a keyserver
 1. Import your coworkers keys from the keyserver
