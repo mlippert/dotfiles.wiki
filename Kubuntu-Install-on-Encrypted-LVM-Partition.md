@@ -144,7 +144,7 @@ The 22.04 Kubuntu install named it `nvme0n1p4_crypt`).
 * `sudo cryptsetup --verbose luksOpen /dev/nvme0n1p4 CryptDisk`
 * While not necessary, it is a good idea to fill your LUKS partition with zeros so
   that the partition, in an encrypted state, is filled with random data.  
-  `sudo dd if=/dev/zero of=/dev/mapper/CryptDisk bs=4M` _BEWARE, this could take a really long time!_
+  `sudo dd if=/dev/zero of=/dev/mapper/CryptDisk bs=4M status=progress` _BEWARE, this could take a really long time!_
 
 The encrypted partition (`/dev/mapper/CryptDisk`) is now ready to be given to LVM as a physical volume (pv).
 
